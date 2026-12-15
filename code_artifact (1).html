@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>限界突破！生牡蠣チキンレース</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Shippori+Mincho:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --washi-bg: #FAF8F5;
+            --torinoko: #F4EFE6;
+            --shironeri: #FFFFFF;
+            --sumi: #2B2723;
+            --nezumi: #686058;
+            --ai: #1E466E;
+            --shu: #C84B31;
+            --matcha: #3D7A5D;
+            --kincha: #C59B27;
+            --washi-border: #DFD7C8;
+        }
+
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background-color: var(--washi-bg);
+            /* 極薄の和紙風繊維感＋控えめな青海波調の波紋パターン */
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.85) 0%, rgba(244, 239, 230, 0.45) 100%),
+                radial-gradient(circle at 100% 150%, transparent 24%, rgba(223, 215, 200, 0.22) 25%, rgba(223, 215, 200, 0.22) 26%, transparent 27%, transparent 74%, rgba(223, 215, 200, 0.22) 75%, rgba(223, 215, 200, 0.22) 76%, transparent 77%),
+                radial-gradient(circle at 0% 150%, transparent 24%, rgba(223, 215, 200, 0.22) 25%, rgba(223, 215, 200, 0.22) 26%, transparent 27%, transparent 74%, rgba(223, 215, 200, 0.22) 75%, rgba(223, 215, 200, 0.22) 76%, transparent 77%);
+            background-size: 100% 100%, 56px 28px, 56px 28px;
+            color: var(--sumi);
+            user-select: none;
+            overflow-x: hidden;
+        }
+
+        .font-mincho {
+            font-family: 'Shippori Mincho', serif;
+        }
+
+        /* 画面揺れアニメーション（食あたり・食べ過ぎ時） */
+        @keyframes violent-shake {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            15% { transform: translate(-12px, -8px) rotate(-2deg); }
+            30% { transform: translate(12px, 6px) rotate(2deg); }
+            45% { transform: translate(-10px, 8px) rotate(-1.5deg); }
+            60% { transform: translate(10px, -6px) rotate(1.5deg); }
+            75% { transform: translate(-6px, 4px) rotate(-1deg); }
+        }
+        .animate-doom {
+            animation: violent-shake 0.65s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        /* 真珠キラメキ演出（金茶の輝き） */
+        @keyframes pearl-glow {
+            0%, 100% { filter: drop-shadow(0 0 10px rgba(197, 155, 39, 0.85)); transform: scale(1) rotate(0deg); }
+            50% { filter: drop-shadow(0 0 22px rgba(234, 179, 8, 1)); transform: scale(1.08) rotate(5deg); }
+        }
+        .animate-pearl {
+            animation: pearl-glow 1.3s infinite ease-in-out;
+        }
+
+        /* 不穏な紫オーラ（あたり演出） */
+        @keyframes poison-pulse {
+            0%, 100% { filter: drop-shadow(0 0 8px rgba(126, 34, 206, 0.6)); transform: scale(1); }
+            50% { filter: drop-shadow(0 0 18px rgba(147, 51, 234, 0.9)); transform: scale(1.04); }
+        }
+        .animate-poison {
+            animation: poison-pulse 1.1s infinite ease-in-out;
+        }
+
+        /* ポップ表示演出 */
+        @keyframes pop-open {
+            0% { transform: scale(0.86) translateY(10px); opacity: 0; }
+            65% { transform: scale(1.02) translateY(-2px); opacity: 1; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+        .animate-pop {
+            animation: pop-open 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        /* ナイフの切り込みアニメーション */
+        @keyframes knife-pry {
+            0% { transform: translate(20px, -15px) rotate(-25deg); opacity: 0; }
+            40% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+            70% { transform: translate(-6px, 4px) rotate(12deg); opacity: 1; }
+            100% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+        }
+        .animate-knife {
+            animation: knife-pry 0.45s ease-out forwards;
+        }
+
+        /* 紙吹雪エフェクト */
+        @keyframes confetti-fall {
+            0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(260px) rotate(540deg); opacity: 0; }
+        }
+        .confetti-piece {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 2px;
+            animation: confetti-fall 1.6s ease-out forwards;
+            pointer-events: none;
+        }
+
+        /* お品書きカードのホバー＆タップ感 */
+        .oyster-card {
+            background-color: #FFFFFF;
+            border: 1px solid #DFD7C8;
+            box-shadow: 0 4px 14px -2px rgba(43, 39, 35, 0.07);
+            transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        .oyster-card:hover:not(:disabled) {
+            transform: translateY(-3px);
+            border-color: #1E466E;
+            box-shadow: 0 12px 24px -6px rgba(30, 70, 110, 0.16), 0 0 0 1px #1E466E;
+        }
+        .oyster-card:active:not(:disabled) {
+            transform: scale(0.985);
+        }
+
+        /* 落款印（ハンコ）風バッジ */
+        .hanko-seal {
+            border: 1.5px solid #C84B31;
+            color: #C84B31;
+            background-color: rgba(200, 75, 49, 0.06);
+            box-shadow: inset 0 0 0 1px rgba(200, 75, 49, 0.25);
+        }
+
+        /* 木札風バッジ */
+        .kifuda-tag {
+            background-color: #F4EFE6;
+            border: 1px solid #CBBBA0;
+            color: #2B2723;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+        }
+
+        /* 割烹カウンターの白木・和紙ステージ */
+        .kappo-stage {
+            background: linear-gradient(180deg, #FFFFFF 0%, #F7F3EB 100%);
+            border: 1px solid #DFD7C8;
+            box-shadow: 0 10px 30px -8px rgba(43, 39, 35, 0.1), inset 0 1px 0 #FFFFFF;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between text-[#2B2723]">
+
+    <!-- ヘッダー＆ダッシュボード（老舗牡蠣処の暖簾風） -->
+    <header class="w-full bg-[#FFFFFF]/95 border-b border-[#DFD7C8] sticky top-0 z-30 backdrop-blur-md shadow-sm">
+        <!-- 上部の細い藍色アクセントライン -->
+        <div class="h-1 w-full bg-gradient-to-r from-[#1E466E] via-[#2C5E8F] to-[#1E466E]"></div>
+
+        <div class="max-w-4xl mx-auto px-3 py-2.5 sm:px-6 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-[#F4EFE6] border border-[#DFD7C8] flex items-center justify-center text-xl sm:text-2xl shadow-inner">
+                    🦪
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="hidden sm:inline-block text-[10px] font-bold tracking-widest px-1.5 py-0.5 border border-[#C84B31] text-[#C84B31] rounded-sm">極上生牡蠣処</span>
+                        <h1 class="font-mincho text-base sm:text-xl font-extrabold tracking-wider text-[#1E466E] leading-tight">
+                            限界突破！生牡蠣チキンレース
+                        </h1>
+                    </div>
+                    <p class="text-[11px] text-[#686058] hidden sm:block">腹痛と食あたりを見極め、全国七大産地の制覇と至高の満足度を目指せ</p>
+                </div>
+            </div>
+
+            <!-- 満足度スコア＆音声トグル -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="bg-[#F4EFE6] border border-[#DFD7C8] rounded-lg px-3 py-1.5 text-right shadow-inner">
+                    <div class="text-[10px] text-[#686058] font-bold tracking-wider">現在の満足度</div>
+                    <div id="score-display" class="font-mincho text-lg sm:text-xl font-extrabold text-[#1E466E] tabular-nums leading-none mt-0.5">
+                        0 <span class="font-sans text-xs font-bold text-[#686058]">pt</span>
+                    </div>
+                </div>
+                <button id="sound-toggle" class="p-2.5 rounded-lg bg-[#FAF8F5] hover:bg-[#F4EFE6] border border-[#DFD7C8] text-[#2B2723] transition active:scale-95" title="効果音 ON/OFF">
+                    🔊
+                </button>
+            </div>
+        </div>
+
+        <!-- 満腹度ゲージ（胃袋の限界メーター） -->
+        <div class="max-w-4xl mx-auto px-3 pb-2.5 sm:px-6">
+            <div id="stomach-container" class="bg-[#FAF8F5] rounded-lg p-2 border border-[#DFD7C8]">
+                <div class="flex justify-between items-center text-xs mb-1">
+                    <span class="font-bold flex items-center gap-1.5 text-[#2B2723]">
+                        <span>🫃 胃袋の余裕（満腹度）</span>
+                        <span id="stomach-status-badge" class="px-2 py-0.5 rounded-sm text-[10px] font-bold bg-[#3D7A5D]/15 text-[#3D7A5D] border border-[#3D7A5D]/40">余裕あり</span>
+                    </span>
+                    <span class="font-black tabular-nums text-sm text-[#2B2723]" id="fullness-text">0 / 100%</span>
+                </div>
+                <div class="w-full h-3 bg-[#EAE3D5] rounded-full overflow-hidden p-0.5 border border-[#DFD7C8]">
+                    <div id="fullness-bar" class="h-full rounded-full transition-all duration-500 bg-gradient-to-r from-[#3D7A5D] to-[#529977]" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- メインゲームエリア -->
+    <main id="game-wrapper" class="max-w-4xl w-full mx-auto px-3 py-3 sm:py-4 sm:px-6 flex-1 flex flex-col gap-3.5">
+
+        <!-- 本日の産地図鑑（7産地コレクション＆特徴メモ・木札風） -->
+        <section class="bg-[#FFFFFF] border border-[#DFD7C8] rounded-xl p-3 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2 pb-1.5 border-b border-[#EFE9DD]">
+                <div class="text-xs font-bold text-[#2B2723] flex items-center gap-2">
+                    <span class="font-mincho text-sm font-extrabold text-[#1E466E]">🗾 本日の産地図鑑</span>
+                    <span id="region-count" class="bg-[#1E466E]/10 text-[#1E466E] border border-[#1E466E]/30 px-2 py-0.5 rounded-sm text-[11px] font-extrabold">0 / 7 産地</span>
+                </div>
+                <div class="text-[11px] text-[#686058]">
+                    実食数: <strong id="eaten-count" class="text-[#2B2723] font-extrabold">0</strong>個 ｜ 多産地ボーナス: <strong id="variety-bonus" class="text-[#C59B27] font-extrabold">+0pt</strong>
+                </div>
+            </div>
+
+            <div id="region-badges" class="flex flex-wrap gap-1.5">
+                <!-- JSで7産地バッジを描画 -->
+            </div>
+
+            <!-- 産地特徴メモボックス -->
+            <div class="mt-2.5 bg-[#F4EFE6] border border-[#DFD7C8] rounded-lg px-3 py-2 text-xs flex items-start gap-2">
+                <span class="text-[#1E466E] font-bold shrink-0">📖 産地お品書き:</span>
+                <span id="region-encyclopedia-text" class="text-[#686058] leading-relaxed">上の木札バッジをタップすると、実在する名産地の育成環境や味わいの特徴を確認できます（実食すると詳細が解放！）。</span>
+            </div>
+        </section>
+
+        <!-- 中央ステージ：牡蠣選択 OR 殻開けアクション -->
+        <section id="stage-area" class="flex-1 flex flex-col justify-center">
+
+            <!-- フェーズ1：3つの生牡蠣から選択 -->
+            <div id="selection-phase" class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="font-mincho text-base sm:text-lg font-extrabold text-[#2B2723] flex items-center gap-2">
+                        <span class="inline-block w-1.5 h-5 bg-[#1E466E] rounded-xs"></span>
+                        氷上の生牡蠣お品書きから一品お選びください
+                    </h2>
+                    <span id="lemon-active-indicator" class="hidden text-xs font-bold bg-[#C59B27]/15 text-[#9A7414] border border-[#C59B27] px-2.5 py-1 rounded-sm animate-pulse">
+                        🍋 レモン搾り済み！（満足1.5倍・リスク半減）
+                    </span>
+                </div>
+
+                <div id="oyster-choices" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <!-- JSで3枚の牡蠣カードを生成 -->
+                </div>
+            </div>
+
+            <!-- フェーズ2：選んだ牡蠣の殻を開ける＆食べるステージ -->
+            <div id="action-phase" class="hidden kappo-stage rounded-2xl p-4 sm:p-6 text-center relative overflow-hidden">
+                <div id="confetti-container" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+
+                <!-- 殻を開ける前 -->
+                <div id="closed-shell-view" class="space-y-4 py-2">
+                    <div class="inline-block px-3.5 py-1 rounded-sm bg-[#F4EFE6] border border-[#1E466E]/40 text-xs font-bold text-[#1E466E] tracking-wide" id="selected-oyster-tag">
+                        厚岸産・大ぶり
+                    </div>
+                    <h3 class="font-mincho text-xl sm:text-2xl font-extrabold text-[#2B2723]">
+                        貝殻をタップ（またはボタン）でこじ開けよう！
+                    </h3>
+
+                    <!-- 閉じた牡蠣のSVG（タップでも開けられる） -->
+                    <div class="my-2 flex justify-center">
+                        <button type="button" id="shell-tap-target" class="w-48 h-36 sm:w-56 sm:h-40 flex items-center justify-center relative group cursor-pointer focus:outline-none">
+                            <svg viewBox="0 0 220 170" class="w-full h-full drop-shadow-[0_10px_14px_rgba(43,39,35,0.22)] group-hover:scale-105 transition-transform">
+                                <!-- 和皿（藍の縁取り白磁皿） -->
+                                <ellipse cx="110" cy="134" rx="96" ry="26" fill="#FFFFFF" stroke="#1E466E" stroke-width="2.5"/>
+                                <ellipse cx="110" cy="132" rx="76" ry="18" fill="#F4EFE6" stroke="#DFD7C8" stroke-width="1.5"/>
+                                <!-- 閉じたゴツゴツの牡蠣殻 -->
+                                <path d="M42,102 C35,72 68,38 115,36 C158,34 185,64 180,96 C176,122 142,132 105,130 C68,128 46,118 42,102 Z" fill="#57534E" stroke="#292524" stroke-width="3.5"/>
+                                <path d="M52,96 C55,70 84,48 118,48 C148,48 168,68 166,92 C164,110 135,118 104,116 C75,114 50,108 52,96 Z" fill="#78716C"/>
+                                <!-- 殻の縞模様 -->
+                                <path d="M68,62 Q105,54 148,66" fill="none" stroke="#44403C" stroke-width="3" stroke-linecap="round"/>
+                                <path d="M58,82 Q108,72 162,84" fill="none" stroke="#44403C" stroke-width="3.5" stroke-linecap="round"/>
+                                <path d="M64,102 Q110,94 155,104" fill="none" stroke="#44403C" stroke-width="3" stroke-linecap="round"/>
+                                <!-- レモン添え -->
+                                <path d="M155,118 A18,18 0 0,1 182,128 L164,132 Z" fill="#FACC15" stroke="#CA8A04" stroke-width="1.8"/>
+                            </svg>
+                            <!-- オイスターナイフアイコン -->
+                            <span id="knife-sprite" class="hidden absolute right-6 top-4 text-4xl pointer-events-none">🔪</span>
+                        </button>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
+                        <button id="crack-open-btn" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-[#1E466E] hover:bg-[#163554] text-white font-bold text-base sm:text-lg shadow-md active:scale-95 transition flex items-center justify-center gap-2">
+                            <span>🔪 牡蠣ナイフで殻を開ける！</span>
+                        </button>
+                        <button id="back-to-select-btn" class="w-full sm:w-auto px-4 py-3 rounded-xl bg-[#F4EFE6] hover:bg-[#EAE2D3] text-[#2B2723] text-sm font-bold border border-[#DFD7C8] transition">
+                            別の牡蠣を選び直す
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 殻を開けた後（中身判明！） -->
+                <div id="opened-shell-view" class="hidden space-y-3 py-1 animate-pop">
+                    <div id="reveal-badge" class="inline-block px-3.5 py-1 rounded-sm text-xs font-bold tracking-wide">
+                        ✨ 極上の身が顔を出した！
+                    </div>
+                    <h3 id="reveal-title" class="font-mincho text-xl sm:text-2xl font-extrabold text-[#2B2723]">
+                        濃厚クリーミーな身が輝いている！
+                    </h3>
+
+                    <!-- 開いた殻＋身（＋真珠 / 不穏オーラ）のSVG -->
+                    <div class="my-1 flex justify-center">
+                        <div id="opened-oyster-svg-container" class="w-48 h-36 sm:w-56 sm:h-40 flex items-center justify-center">
+                            <!-- JSで描画 -->
+                        </div>
+                    </div>
+
+                    <!-- 産地のリアル特徴解説 -->
+                    <div class="max-w-md mx-auto bg-[#F4EFE6] border border-[#DFD7C8] rounded-xl p-3 text-left space-y-1">
+                        <div class="text-[11px] font-bold text-[#1E466E] flex items-center gap-1" id="reveal-region-header">
+                            <span>📍 産地のリアル特徴</span>
+                        </div>
+                        <p id="reveal-desc" class="text-xs sm:text-sm text-[#2B2723] leading-relaxed">
+                            特徴解説テキスト
+                        </p>
+                    </div>
+
+                    <div id="reveal-stats" class="flex flex-wrap justify-center gap-2.5 text-xs font-bold">
+                        <span class="bg-[#FAF8F5] border border-[#DFD7C8] px-3 py-1.5 rounded-lg text-[#1E466E]" id="preview-score">満足度 +150pt</span>
+                        <span class="bg-[#FAF8F5] border border-[#DFD7C8] px-3 py-1.5 rounded-lg text-[#3D7A5D]" id="preview-fullness">満腹度 +20%</span>
+                    </div>
+
+                    <div class="pt-2 flex justify-center">
+                        <button id="eat-oyster-btn" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-[#C84B31] hover:bg-[#B03E26] text-white font-bold text-base sm:text-lg shadow-md active:scale-95 transition flex items-center justify-center gap-2">
+                            <span id="eat-btn-label">🤤 一気にチュルッと食べる！</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- 卓上アイテム＆ごちそうさま（確定）バー -->
+        <section class="bg-[#FFFFFF] border border-[#DFD7C8] rounded-xl p-3 sm:p-4 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-[#686058]">🧰 卓上の薬味・お供（1プレイ各1回限定）</span>
+                <span id="item-feedback" class="text-xs font-bold text-[#3D7A5D] h-4"></span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 sm:gap-3">
+                <button id="item-lemon" class="p-2.5 rounded-lg bg-[#FAF8F5] hover:bg-[#F4EFE6] border border-[#DFD7C8] disabled:opacity-40 disabled:pointer-events-none transition text-left flex flex-col justify-between active:scale-95">
+                    <div class="flex items-center justify-between w-full">
+                        <span class="text-lg sm:text-xl">🍋</span>
+                        <span id="lemon-count" class="text-[11px] font-bold bg-[#C59B27]/15 text-[#9A7414] border border-[#C59B27]/40 px-2 py-0.5 rounded-sm">残 1</span>
+                    </div>
+                    <div class="mt-1">
+                        <div class="text-xs sm:text-sm font-bold text-[#2B2723]">レモンを絞る</div>
+                        <div class="text-[10px] text-[#686058] leading-tight">次の満足1.5倍＆リスク半減</div>
+                    </div>
+                </button>
+
+                <button id="item-tea" class="p-2.5 rounded-lg bg-[#FAF8F5] hover:bg-[#F4EFE6] border border-[#DFD7C8] disabled:opacity-40 disabled:pointer-events-none transition text-left flex flex-col justify-between active:scale-95">
+                    <div class="flex items-center justify-between w-full">
+                        <span class="text-lg sm:text-xl">🍵</span>
+                        <span id="tea-count" class="text-[11px] font-bold bg-[#3D7A5D]/15 text-[#3D7A5D] border border-[#3D7A5D]/40 px-2 py-0.5 rounded-sm">残 1</span>
+                    </div>
+                    <div class="mt-1">
+                        <div class="text-xs sm:text-sm font-bold text-[#2B2723]">熱い緑茶</div>
+                        <div class="text-[10px] text-[#686058] leading-tight">ホッと一息！満腹度 -25%</div>
+                    </div>
+                </button>
+
+                <button id="item-loupe" class="p-2.5 rounded-lg bg-[#FAF8F5] hover:bg-[#F4EFE6] border border-[#DFD7C8] disabled:opacity-40 disabled:pointer-events-none transition text-left flex flex-col justify-between active:scale-95">
+                    <div class="flex items-center justify-between w-full">
+                        <span class="text-lg sm:text-xl">👀</span>
+                        <span id="loupe-count" class="text-[11px] font-bold bg-[#1E466E]/10 text-[#1E466E] border border-[#1E466E]/30 px-2 py-0.5 rounded-sm">残 1</span>
+                    </div>
+                    <div class="mt-1">
+                        <div class="text-xs sm:text-sm font-bold text-[#2B2723]">目利きルーペ</div>
+                        <div class="text-[10px] text-[#686058] leading-tight">あたり率＆真珠確率を透視</div>
+                    </div>
+                </button>
+            </div>
+
+            <!-- チキンレース終了ボタン -->
+            <div class="pt-0.5">
+                <button id="cashout-btn" class="w-full py-3.5 rounded-xl bg-[#3D7A5D] hover:bg-[#31634B] disabled:opacity-40 disabled:pointer-events-none text-white font-bold text-base shadow-sm transition flex items-center justify-center gap-2 active:scale-98">
+                    <span>🙏 ここで「ごちそうさま！」（安全に満足度を確定）</span>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- リザルト / ゲームオーバー モーダル（和紙の御会計書・褒状風） -->
+    <div id="result-modal" class="fixed inset-0 z-50 bg-[#2B2723]/65 backdrop-blur-sm hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-[#FAF8F5] border-2 border-[#DFD7C8] rounded-2xl max-w-md w-full p-5 sm:p-6 text-center shadow-2xl space-y-4 animate-pop my-auto relative">
+            <!-- 四隅の和風飾り枠風ライン -->
+            <div class="border border-[#DFD7C8] rounded-xl p-4 sm:p-5 bg-[#FFFFFF] space-y-4">
+                <div id="result-icon" class="text-5xl mx-auto">🎉</div>
+                <div>
+                    <div id="result-subtitle" class="text-[11px] font-bold uppercase tracking-widest text-[#C84B31] mb-1">RESULT</div>
+                    <h2 id="result-title" class="font-mincho text-2xl sm:text-3xl font-extrabold text-[#1E466E]">至福のごちそうさま！</h2>
+                </div>
+
+                <p id="result-message" class="text-sm text-[#2B2723] bg-[#F4EFE6] p-3 rounded-xl border border-[#DFD7C8] leading-relaxed">
+                    お腹も心も最高に満たされた！
+                </p>
+
+                <!-- スコア＆履歴内訳 -->
+                <div class="bg-[#FAF8F5] rounded-xl p-3.5 border border-[#DFD7C8] space-y-2 text-sm">
+                    <div class="flex justify-between text-[#686058]">
+                        <span>いただいた牡蠣の数</span>
+                        <span id="res-eaten" class="font-bold text-[#2B2723]">0個</span>
+                    </div>
+                    <div class="flex justify-between text-[#686058]">
+                        <span>制覇した産地数</span>
+                        <span id="res-regions" class="font-bold text-[#1E466E]">0 / 7産地</span>
+                    </div>
+                    <div id="res-pearl-row" class="hidden justify-between text-[#9A7414]">
+                        <span>💎 奇跡の真珠発見</span>
+                        <span id="res-pearls" class="font-bold">1個発見！</span>
+                    </div>
+                    <!-- 食べた履歴タグ -->
+                    <div id="res-history-box" class="pt-1.5 border-t border-[#DFD7C8] text-left">
+                        <div class="text-[11px] text-[#686058] mb-1.5">🍽️ 本日いただいた牡蠣履歴</div>
+                        <div id="res-history-tags" class="flex flex-wrap gap-1 max-h-20 overflow-y-auto"></div>
+                    </div>
+                    <div class="border-t border-[#DFD7C8] pt-2.5 flex justify-between items-baseline">
+                        <span class="font-bold text-[#2B2723]">最終満足度スコア</span>
+                        <span id="res-final-score" class="font-mincho text-2xl sm:text-3xl font-extrabold text-[#C84B31]">0 pt</span>
+                    </div>
+                </div>
+
+                <div class="pt-1">
+                    <button id="restart-btn" class="w-full py-3.5 rounded-xl bg-[#1E466E] hover:bg-[#163554] text-white font-bold text-base sm:text-lg shadow-md active:scale-95 transition">
+                        🦪 もう一度生牡蠣を食べに行く！
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Web Audio API 効果音エンジン（外部音声URL不使用）
+         */
+        class SoundEffects {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioContext();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            playTone(freq, type, duration, vol = 0.15, slideFreq = null) {
+                if (this.muted) return;
+                try {
+                    this.init();
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                    if (slideFreq) {
+                        osc.frequency.exponentialRampToValueAtTime(slideFreq, this.ctx.currentTime + duration);
+                    }
+                    gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + duration);
+                } catch (e) {}
+            }
+
+            playCrack() {
+                this.playTone(250, 'triangle', 0.08, 0.25, 110);
+                setTimeout(() => this.playTone(540, 'sine', 0.15, 0.2, 820), 65);
+            }
+
+            playSlurp() {
+                this.playTone(320, 'sine', 0.18, 0.2, 680);
+                setTimeout(() => this.playTone(580, 'triangle', 0.15, 0.15, 880), 120);
+            }
+
+            playPearl() {
+                const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+                notes.forEach((n, i) => {
+                    setTimeout(() => this.playTone(n, 'sine', 0.35, 0.18), i * 75);
+                });
+            }
+
+            playItem() {
+                this.playTone(440, 'sine', 0.12, 0.15, 660);
+                setTimeout(() => this.playTone(660, 'sine', 0.18, 0.15, 880), 90);
+            }
+
+            playSuccess() {
+                const notes = [440, 554.37, 659.25, 880];
+                notes.forEach((n, i) => {
+                    setTimeout(() => this.playTone(n, 'triangle', 0.3, 0.18), i * 100);
+                });
+            }
+
+            playDoom() {
+                this.playTone(190, 'sawtooth', 0.55, 0.25, 55);
+                setTimeout(() => this.playTone(135, 'sawtooth', 0.65, 0.25, 42), 180);
+            }
+        }
+
+        const sfx = new SoundEffects();
+
+        /**
+         * 実在する日本7大名産地の牡蠣データ（リアルな育成環境・味わいの特徴付き）
+         */
+        const REGIONS = [
+            {
+                id: 'akkeshi',
+                name: '厚岸',
+                reading: 'あっけし',
+                pref: '北海道',
+                badge: '汽水湖×外洋・通年出荷',
+                fact: '汽水湖と外洋が混ざる栄養豊富な海で一年中出荷可能。海水温が低くじっくり育つため濃厚で甘みが強い。',
+                tasting: '汽水湖と外洋の恵みを受けてじっくり育った身から、とろける濃厚クリーミーな甘みが広がる！',
+                baseScore: 140,
+                riskMod: 0
+            },
+            {
+                id: 'senposhi',
+                name: '仙鳳趾',
+                reading: 'せんぽうし',
+                pref: '北海道',
+                badge: '速い潮流・小殻に大粒の身',
+                fact: '潮の流れが速い冷たい海で育つため、殻は小ぶりでもプリッと大粒の身がパンパンに詰まり甘みが強い。',
+                tasting: '速い潮流に鍛えられた小ぶりな殻から大粒の身が弾け、強い甘みが押し寄せる！',
+                baseScore: 155,
+                riskMod: 1
+            },
+            {
+                id: 'sanriku',
+                name: '三陸',
+                reading: 'さんりく',
+                pref: '岩手・宮城',
+                badge: '親潮×黒潮・リアス式海岸',
+                fact: '親潮と黒潮がぶつかるリアス式海岸の豊富なプランクトンと森の栄養で育つ、大ぶりでコク深い味わい。',
+                tasting: '親潮と黒潮が交わる豊かな海で育った大ぶりの身から、磯の香りとコク深い旨みが溢れ出す！',
+                baseScore: 135,
+                riskMod: 0
+            },
+            {
+                id: 'matsushima',
+                name: '松島',
+                reading: 'まつしま',
+                pref: '宮城',
+                badge: '穏やかな内湾・凝縮された旨味',
+                fact: '波穏やかな内湾の栄養豊富な干潟環境で育ち、小ぶりながら身の締まりが良く旨味が凝縮された繊細な甘み。',
+                tasting: '穏やかな内湾育ちならではの締まった身から、凝縮された繊細な甘みとコクが顔を出す！',
+                baseScore: 130,
+                riskMod: 0
+            },
+            {
+                id: 'matoya',
+                name: '的矢',
+                reading: 'まとや',
+                pref: '三重',
+                badge: '3つの川が注ぐ清浄な湾',
+                fact: '3つの川が注ぐ清浄な的矢湾と浄化技術で育ち、雑味がなく上品で澄んだ甘みのある味わい。',
+                tasting: '清浄な的矢湾で磨かれた身は雑味ゼロ！上品で澄んだ甘みがスッと広がる！',
+                baseScore: 145,
+                riskMod: -1
+            },
+            {
+                id: 'miyajima',
+                name: '宮島周辺',
+                reading: 'みやじましゅうへん',
+                pref: '広島',
+                badge: '厳島神社周辺・瀬戸内の恵み',
+                fact: '世界遺産・厳島神社周辺の穏やかな瀬戸内海で育ち、身入りが良く濃厚な旨味とほどよい塩気のバランスが絶妙。',
+                tasting: '穏やかな瀬戸内海が育んだ肉厚な身！濃厚な旨味とほどよい塩気の絶妙な調和がたまらない！',
+                baseScore: 130,
+                riskMod: 0
+            },
+            {
+                id: 'kujukushima',
+                name: '九十九島',
+                reading: 'くじゅうくしま',
+                pref: '長崎',
+                badge: '複雑な島々の潮流・濃厚クリーミー',
+                fact: '無数の島々が織りなす複雑な潮流と豊かな森の栄養で育つ、小ぶりでクリーミーな濃厚さ。',
+                tasting: '複雑な島々の潮流と森の栄養で育った小粒の身から、驚くほどクリーミーな濃厚さが広がる！',
+                baseScore: 135,
+                riskMod: 0
+            }
+        ];
+
+        /**
+         * 牡蠣のサイズ定義（和モダン配色バッジ）
+         */
+        const SIZES = [
+            { id: 'small', label: '小ぶり', scoreMult: 0.85, minFull: 10, maxFull: 14, baseRisk: 2, badgeClass: 'bg-[#3D7A5D]/12 text-[#3D7A5D] border-[#3D7A5D]/40' },
+            { id: 'medium', label: '普通', scoreMult: 1.0, minFull: 16, maxFull: 22, baseRisk: 4, badgeClass: 'bg-[#1E466E]/10 text-[#1E466E] border-[#1E466E]/35' },
+            { id: 'large', label: '大ぶり', scoreMult: 1.35, minFull: 24, maxFull: 30, baseRisk: 6, badgeClass: 'bg-[#C59B27]/15 text-[#9A7414] border-[#C59B27]/50' },
+            { id: 'jumbo', label: '特大', scoreMult: 1.85, minFull: 32, maxFull: 38, baseRisk: 8, badgeClass: 'bg-[#C84B31]/12 text-[#C84B31] border-[#C84B31]/45' }
+        ];
+
+        // ゲーム状態
+        let state = {};
+
+        function resetState() {
+            state = {
+                score: 0,
+                fullness: 0,
+                eatenCount: 0,
+                eatenRegions: new Set(),
+                eatenHistory: [],
+                inspectedRegionId: null,
+                pearlsFound: 0,
+                items: {
+                    lemon: 1,
+                    tea: 1,
+                    loupe: 1
+                },
+                lemonActive: false,
+                loupeActiveForTurn: false,
+                currentChoices: [],
+                selectedOyster: null,
+                openedResult: null,
+                isGameOver: false
+            };
+        }
+
+        // DOM参照
+        const els = {
+            scoreDisplay: document.getElementById('score-display'),
+            fullnessText: document.getElementById('fullness-text'),
+            fullnessBar: document.getElementById('fullness-bar'),
+            stomachStatusBadge: document.getElementById('stomach-status-badge'),
+            regionCount: document.getElementById('region-count'),
+            eatenCount: document.getElementById('eaten-count'),
+            varietyBonus: document.getElementById('variety-bonus'),
+            regionBadges: document.getElementById('region-badges'),
+            regionEncyclopediaText: document.getElementById('region-encyclopedia-text'),
+            selectionPhase: document.getElementById('selection-phase'),
+            oysterChoices: document.getElementById('oyster-choices'),
+            lemonActiveIndicator: document.getElementById('lemon-active-indicator'),
+            actionPhase: document.getElementById('action-phase'),
+            closedShellView: document.getElementById('closed-shell-view'),
+            openedShellView: document.getElementById('opened-shell-view'),
+            selectedOysterTag: document.getElementById('selected-oyster-tag'),
+            knifeSprite: document.getElementById('knife-sprite'),
+            confettiContainer: document.getElementById('confetti-container'),
+            revealBadge: document.getElementById('reveal-badge'),
+            revealTitle: document.getElementById('reveal-title'),
+            revealRegionHeader: document.getElementById('reveal-region-header'),
+            revealDesc: document.getElementById('reveal-desc'),
+            openedOysterSvgContainer: document.getElementById('opened-oyster-svg-container'),
+            previewScore: document.getElementById('preview-score'),
+            previewFullness: document.getElementById('preview-fullness'),
+            eatBtnLabel: document.getElementById('eat-btn-label'),
+            itemFeedback: document.getElementById('item-feedback'),
+            itemLemon: document.getElementById('item-lemon'),
+            itemTea: document.getElementById('item-tea'),
+            itemLoupe: document.getElementById('item-loupe'),
+            lemonCount: document.getElementById('lemon-count'),
+            teaCount: document.getElementById('tea-count'),
+            loupeCount: document.getElementById('loupe-count'),
+            cashoutBtn: document.getElementById('cashout-btn'),
+            resultModal: document.getElementById('result-modal'),
+            resultIcon: document.getElementById('result-icon'),
+            resultSubtitle: document.getElementById('result-subtitle'),
+            resultTitle: document.getElementById('result-title'),
+            resultMessage: document.getElementById('result-message'),
+            resEaten: document.getElementById('res-eaten'),
+            resRegions: document.getElementById('res-regions'),
+            resPearlRow: document.getElementById('res-pearl-row'),
+            resPearls: document.getElementById('res-pearls'),
+            resHistoryTags: document.getElementById('res-history-tags'),
+            resFinalScore: document.getElementById('res-final-score'),
+            gameWrapper: document.getElementById('game-wrapper')
+        };
+
+        /**
+         * 選択肢用のランダムな生牡蠣3個を生成
+         */
+        function generateChoices() {
+            state.loupeActiveForTurn = false;
+            const choices = [];
+            const usedCombos = new Set();
+
+            while (choices.length < 3) {
+                const region = REGIONS[Math.floor(Math.random() * REGIONS.length)];
+                const size = SIZES[Math.floor(Math.random() * SIZES.length)];
+                const comboKey = `${region.id}-${size.id}`;
+                if (usedCombos.has(comboKey)) continue;
+                usedCombos.add(comboKey);
+
+                // 満腹度（範囲内でランダム）
+                const fullness = Math.floor(Math.random() * (size.maxFull - size.minFull + 1)) + size.minFull;
+
+                // あたり確率（2%〜8%前後）
+                const jitter = Math.floor(Math.random() * 2); // 0 or 1
+                const rawRisk = Math.min(8, Math.max(2, size.baseRisk + region.riskMod + jitter));
+
+                // 隠し真珠イベント（約7%の確率）
+                const pearlChance = 7;
+                const hasPearl = Math.random() * 100 < pearlChance;
+
+                const isNewRegion = !state.eatenRegions.has(region.id);
+                const rawScore = Math.round(region.baseScore * size.scoreMult);
+
+                choices.push({
+                    region,
+                    size,
+                    rawScore,
+                    fullness,
+                    risk: rawRisk,
+                    pearlChance,
+                    hasPearl,
+                    isNewRegion
+                });
+            }
+            state.currentChoices = choices;
+        }
+
+        function getRiskHint(risk) {
+            if (risk <= 2) return { label: '鮮度抜群', color: 'text-[#3D7A5D]' };
+            if (risk <= 4) return { label: '磯の香り豊か', color: 'text-[#1E466E]' };
+            if (risk <= 6) return { label: '濃厚・攻めの一貫', color: 'text-[#9A7414]' };
+            return { label: 'かなり野性的…', color: 'text-[#C84B31]' };
+        }
+
+        function calcVarietyBonus() {
+            const count = state.eatenRegions.size;
+            return count * 150 + (count === REGIONS.length ? 1000 : 0);
+        }
+
+        /**
+         * UI全体の更新
+         */
+        function renderUI() {
+            const varietyBonus = calcVarietyBonus();
+            const totalScore = state.score + varietyBonus;
+
+            els.scoreDisplay.innerHTML = `${totalScore.toLocaleString()} <span class="font-sans text-xs font-bold text-[#686058]">pt</span>`;
+            els.fullnessText.textContent = `${state.fullness} / 100%`;
+
+            // 満腹度バーの色変化（抹茶色 -> 金茶色 -> 朱色）
+            const clampedFullness = Math.min(100, state.fullness);
+            els.fullnessBar.style.width = `${clampedFullness}%`;
+
+            if (state.fullness >= 80) {
+                els.fullnessBar.className = 'h-full rounded-full transition-all duration-500 bg-gradient-to-r from-[#C84B31] to-[#E05D44]';
+                els.stomachStatusBadge.textContent = '限界寸前・危険';
+                els.stomachStatusBadge.className = 'px-2 py-0.5 rounded-sm text-[10px] font-bold bg-[#C84B31]/15 text-[#C84B31] border border-[#C84B31] animate-pulse';
+            } else if (state.fullness >= 50) {
+                els.fullnessBar.className = 'h-full rounded-full transition-all duration-500 bg-gradient-to-r from-[#C59B27] to-[#DFB43B]';
+                els.stomachStatusBadge.textContent = '腹六分〜八分目';
+                els.stomachStatusBadge.className = 'px-2 py-0.5 rounded-sm text-[10px] font-bold bg-[#C59B27]/15 text-[#9A7414] border border-[#C59B27]/60';
+            } else {
+                els.fullnessBar.className = 'h-full rounded-full transition-all duration-500 bg-gradient-to-r from-[#3D7A5D] to-[#529977]';
+                els.stomachStatusBadge.textContent = '余裕あり';
+                els.stomachStatusBadge.className = 'px-2 py-0.5 rounded-sm text-[10px] font-bold bg-[#3D7A5D]/15 text-[#3D7A5D] border border-[#3D7A5D]/40';
+            }
+
+            // 産地図鑑バッジ（木札・落款風デザイン）
+            els.regionCount.textContent = `${state.eatenRegions.size} / ${REGIONS.length} 産地`;
+            els.eatenCount.textContent = state.eatenCount;
+            els.varietyBonus.textContent = `+${varietyBonus.toLocaleString()}pt`;
+
+            els.regionBadges.innerHTML = REGIONS.map(r => {
+                const eaten = state.eatenRegions.has(r.id);
+                const isSelected = state.inspectedRegionId === r.id;
+                return `
+                    <button type="button" onclick="inspectRegion('${r.id}')" class="px-2.5 py-1 rounded-sm text-xs font-bold border transition cursor-pointer active:scale-95 ${
+                        eaten 
+                        ? (isSelected
+                            ? 'bg-[#1E466E] text-white border-[#1E466E] shadow-sm'
+                            : 'bg-[#F4EFE6] text-[#1E466E] border-[#1E466E]/60 hover:bg-[#EAE2D3]')
+                        : (isSelected
+                            ? 'bg-[#EAE3D5] text-[#2B2723] border-[#686058]'
+                            : 'bg-[#FAF8F5] text-[#686058] border-[#DFD7C8] hover:border-[#9E9589]')
+                    }">
+                        ${eaten ? '<span class="text-[#C84B31] mr-0.5">済</span>' : ''}${r.name}
+                    </button>
+                `;
+            }).join('');
+
+            // 産地特徴メモ表示
+            if (state.inspectedRegionId) {
+                const target = REGIONS.find(r => r.id === state.inspectedRegionId);
+                if (target) {
+                    if (state.eatenRegions.has(target.id)) {
+                        els.regionEncyclopediaText.innerHTML = `<strong class="text-[#1E466E]">${target.pref}・${target.name}（${target.reading}）：</strong><span class="text-[#2B2723]">${target.fact}</span>`;
+                    } else {
+                        els.regionEncyclopediaText.innerHTML = `<strong class="text-[#2B2723]">${target.pref}・${target.name}（未食）：</strong><span class="text-[#686058]">？？？ （手掛かり：${target.badge} ／ 実食すると特徴メモが解放されます）</span>`;
+                    }
+                }
+            } else {
+                els.regionEncyclopediaText.textContent = '上の木札バッジをタップすると、実在する名産地の育成環境や味わいの特徴を確認できます（実食すると詳細が解放！）。';
+            }
+
+            // レモン待機インジケーター
+            if (state.lemonActive) {
+                els.lemonActiveIndicator.classList.remove('hidden');
+            } else {
+                els.lemonActiveIndicator.classList.add('hidden');
+            }
+
+            // アイテムボタン状態
+            els.lemonCount.textContent = `残 ${state.items.lemon}`;
+            els.teaCount.textContent = `残 ${state.items.tea}`;
+            els.loupeCount.textContent = `残 ${state.items.loupe}`;
+
+            els.itemLemon.disabled = state.items.lemon <= 0 || state.lemonActive || state.isGameOver;
+            els.itemTea.disabled = state.items.tea <= 0 || state.fullness === 0 || state.isGameOver;
+            els.itemLoupe.disabled = state.items.loupe <= 0 || state.loupeActiveForTurn || state.selectedOyster !== null || state.isGameOver;
+
+            els.cashoutBtn.disabled = state.eatenCount === 0 || state.isGameOver;
+
+            renderChoices();
+        }
+
+        window.inspectRegion = function(regionId) {
+            state.inspectedRegionId = regionId;
+            renderUI();
+        };
+
+        /**
+         * 3つの牡蠣カードを描画（和紙のお品書き風）
+         */
+        function renderChoices() {
+            els.oysterChoices.innerHTML = state.currentChoices.map((oyster, idx) => {
+                const mult = state.lemonActive ? 1.5 : 1;
+                const displayScore = Math.round(oyster.rawScore * mult);
+                const effectiveRisk = state.lemonActive ? Math.max(1, Math.ceil(oyster.risk / 2)) : oyster.risk;
+                const hint = getRiskHint(effectiveRisk);
+                const willOverflow = (state.fullness + oyster.fullness) > 100;
+
+                return `
+                    <button type="button" onclick="selectOyster(${idx})" class="oyster-card rounded-xl p-3.5 text-left flex flex-col justify-between relative overflow-hidden">
+                        ${oyster.isNewRegion ? `<span class="hanko-seal absolute top-2.5 right-2.5 text-[10px] font-extrabold px-1.5 py-0.5 rounded-xs tracking-wider">未食産地</span>` : ''}
+                        
+                        <div>
+                            <div class="flex items-center gap-1.5 mb-1">
+                                <span class="text-[11px] font-bold text-[#686058]">${oyster.region.pref}</span>
+                                <span class="text-[10px] px-2 py-0.5 rounded-sm border font-bold ${oyster.size.badgeClass}">
+                                    ${oyster.size.label}
+                                </span>
+                            </div>
+                            <div class="font-mincho text-xl font-extrabold text-[#2B2723] tracking-wide flex items-baseline gap-1.5">
+                                <span>${oyster.region.name}産</span>
+                                <span class="font-sans text-[10px] font-normal text-[#686058]">(${oyster.region.reading})</span>
+                            </div>
+                            <div class="kifuda-tag mt-1.5 inline-block px-2 py-0.5 rounded-sm text-[11px] font-bold">
+                                🦪 ${oyster.region.badge}
+                            </div>
+                            <p class="text-[11px] text-[#686058] mt-2 leading-snug">
+                                ${oyster.region.fact}
+                            </p>
+                        </div>
+
+                        <div class="my-2.5 flex items-center justify-between bg-[#F4EFE6] border border-[#DFD7C8] rounded-lg p-2.5">
+                            <div class="text-xs space-y-0.5">
+                                <div class="text-[#1E466E] font-extrabold">満足 +${displayScore}pt</div>
+                                <div class="${willOverflow ? 'text-[#C84B31] font-extrabold' : 'text-[#3D7A5D] font-bold'}">
+                                    満腹 +${oyster.fullness}% ${willOverflow ? '⚠️超過!' : ''}
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-[10px] text-[#686058]">目利き印象</div>
+                                <div class="text-xs font-bold ${hint.color}">${hint.label}</div>
+                                ${state.loupeActiveForTurn ? `
+                                    <div class="text-[10px] font-extrabold text-[#C84B31] mt-0.5">あたり率: ${effectiveRisk}%</div>
+                                    <div class="text-[10px] font-extrabold text-[#9A7414]">真珠率: ${oyster.pearlChance}%</div>
+                                ` : ''}
+                            </div>
+                        </div>
+
+                        <div class="w-full py-2 rounded-lg bg-[#1E466E] hover:bg-[#163554] text-center text-xs font-bold text-white transition tracking-wider">
+                            この牡蠣の殻を開ける 👉
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        /**
+         * 牡蠣選択 -> 殻開けステージへ
+         */
+        window.selectOyster = function(index) {
+            if (state.isGameOver) return;
+            state.selectedOyster = state.currentChoices[index];
+            state.openedResult = null;
+
+            els.selectedOysterTag.textContent = `${state.selectedOyster.region.pref}・${state.selectedOyster.region.name}産（${state.selectedOyster.size.label}）`;
+            els.selectionPhase.classList.add('hidden');
+            els.actionPhase.classList.remove('hidden');
+            els.closedShellView.classList.remove('hidden');
+            els.openedShellView.classList.add('hidden');
+            els.confettiContainer.innerHTML = '';
+
+            renderUI();
+        };
+
+        document.getElementById('back-to-select-btn').addEventListener('click', () => {
+            state.selectedOyster = null;
+            els.actionPhase.classList.add('hidden');
+            els.selectionPhase.classList.remove('hidden');
+            renderUI();
+        });
+
+        /**
+         * 殻をこじ開ける処理（ボタン＆貝殻SVGタップ両対応）
+         */
+        function crackOpenShell() {
+            const oyster = state.selectedOyster;
+            if (!oyster || state.openedResult) return;
+
+            // ナイフアニメーション演出
+            els.knifeSprite.classList.remove('hidden', 'animate-knife');
+            void els.knifeSprite.offsetWidth;
+            els.knifeSprite.classList.add('animate-knife');
+
+            const mult = state.lemonActive ? 1.5 : 1;
+            const effectiveRisk = state.lemonActive ? Math.max(1, Math.ceil(oyster.risk / 2)) : oyster.risk;
+            const scoreGain = Math.round(oyster.rawScore * mult);
+
+            // 中身の判定（真珠 / あたり / 通常の極上身）
+            const isPearl = oyster.hasPearl;
+            const isPoison = !isPearl && (Math.random() * 100 < effectiveRisk);
+
+            state.openedResult = { isPearl, isPoison, scoreGain };
+
+            setTimeout(() => {
+                els.closedShellView.classList.add('hidden');
+                els.openedShellView.classList.remove('hidden');
+
+                if (isPearl) {
+                    // 隠しイベント：なぜか真珠発見！
+                    sfx.playPearl();
+                    spawnConfetti();
+                    els.revealBadge.textContent = '💎 奇跡の隠しイベント発生！！';
+                    els.revealBadge.className = 'inline-block px-3.5 py-1 rounded-sm text-xs font-extrabold tracking-wide bg-[#C59B27] text-white animate-bounce shadow-sm';
+                    els.revealTitle.textContent = 'なぜか大粒の真珠を発見！大満足！';
+                    els.revealRegionHeader.innerHTML = `<span>📍 ${oyster.region.pref}・${oyster.region.name}産で奇跡の天然真珠！？</span>`;
+                    els.revealDesc.textContent = `本来はアコヤ貝の専売特許のはずが、なぜか真牡蠣から神々しい大粒の真珠が出現！「大将、これ持って帰っていいの！？」あまりの感動にお腹の空き具合がリセットされた！`;
+                    els.previewScore.textContent = `満足度 +${scoreGain + 500}pt (真珠+500!)`;
+                    els.previewFullness.textContent = `満腹度 +0% (感動で無傷!)`;
+                    els.eatBtnLabel.textContent = '✨ 真珠を懐にしまい美味しくいただく！';
+                    els.openedOysterSvgContainer.innerHTML = getOpenedOysterSVG('pearl');
+                } else if (isPoison) {
+                    // 不穏な紫オーラ（あたり）
+                    sfx.playCrack();
+                    els.revealBadge.textContent = '⚠️ むむっ…貝の奥から怪しい紫の気配が…';
+                    els.revealBadge.className = 'inline-block px-3.5 py-1 rounded-sm text-xs font-extrabold tracking-wide bg-purple-100 text-purple-900 border border-purple-400';
+                    els.revealTitle.textContent = 'なんだか磯の香りが野性的すぎる気がする…';
+                    els.revealRegionHeader.innerHTML = `<span>📍 産地のリアル特徴：${oyster.region.name}（${oyster.region.reading}）</span>`;
+                    els.revealDesc.textContent = oyster.region.fact;
+                    els.previewScore.textContent = `満足度 +${scoreGain}pt (?)`;
+                    els.previewFullness.textContent = `満腹度 +${oyster.fullness}%`;
+                    els.eatBtnLabel.textContent = '😰 覚悟を決めて飲み込む…！';
+                    els.openedOysterSvgContainer.innerHTML = getOpenedOysterSVG('poison');
+                } else {
+                    // 通常の極上生牡蠣
+                    sfx.playCrack();
+                    els.revealBadge.textContent = `✨ ${oyster.region.pref}・${oyster.region.name}産（${oyster.region.badge}）`;
+                    els.revealBadge.className = 'inline-block px-3.5 py-1 rounded-sm text-xs font-bold tracking-wide bg-[#1E466E]/10 text-[#1E466E] border border-[#1E466E]/35';
+                    els.revealTitle.textContent = oyster.region.tasting;
+                    els.revealRegionHeader.innerHTML = `<span>📍 産地のリアル特徴：${oyster.region.name}（${oyster.region.reading}）</span>`;
+                    els.revealDesc.textContent = oyster.region.fact;
+                    els.previewScore.textContent = `満足度 +${scoreGain}pt`;
+                    els.previewFullness.textContent = `満腹度 +${oyster.fullness}%`;
+                    els.eatBtnLabel.textContent = '🤤 一気にチュルッと食べる！';
+                    els.openedOysterSvgContainer.innerHTML = getOpenedOysterSVG('normal');
+                }
+            }, 220);
+        }
+
+        document.getElementById('crack-open-btn').addEventListener('click', crackOpenShell);
+        document.getElementById('shell-tap-target').addEventListener('click', crackOpenShell);
+
+        /**
+         * 紙吹雪パーティクル生成（真珠発見時・和の祝祭色）
+         */
+        function spawnConfetti() {
+            const colors = ['#C59B27', '#C84B31', '#1E466E', '#3D7A5D', '#FACC15'];
+            els.confettiContainer.innerHTML = '';
+            for (let i = 0; i < 36; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+                piece.style.left = `${Math.random() * 100}%`;
+                piece.style.backgroundColor = colors[i % colors.length];
+                piece.style.animationDelay = `${Math.random() * 0.35}s`;
+                els.confettiContainer.appendChild(piece);
+            }
+        }
+
+        /**
+         * 開いた牡蠣のSVG生成（和皿＋殻＋身＋真珠 / 不穏オーラ）
+         */
+        function getOpenedOysterSVG(mode) {
+            return `
+                <svg viewBox="0 0 220 170" class="w-full h-full drop-shadow-[0_10px_14px_rgba(43,39,35,0.22)]">
+                    <!-- 和皿（藍の縁取り白磁皿） -->
+                    <ellipse cx="110" cy="135" rx="96" ry="26" fill="#FFFFFF" stroke="#1E466E" stroke-width="2.5"/>
+                    <ellipse cx="110" cy="133" rx="76" ry="18" fill="#F4EFE6" stroke="#DFD7C8" stroke-width="1.5"/>
+                    <!-- 受け皿となる下側の殻 -->
+                    <path d="M40,95 C38,62 72,42 112,42 C152,42 184,65 180,98 C176,125 142,134 108,132 C72,130 42,118 40,95 Z" fill="#44403C" stroke="#292524" stroke-width="3.5"/>
+                    <!-- 殻の内側（真珠層） -->
+                    <path d="M52,93 C52,68 78,52 112,52 C145,52 168,70 166,94 C164,114 136,122 108,120 C78,118 52,110 52,93 Z" fill="#FAF8F5"/>
+                    <!-- プリプリの牡蠣の身 -->
+                    <g class="${mode === 'poison' ? 'animate-poison' : ''}">
+                        <path d="M72,92 C68,76 86,62 110,64 C134,66 150,78 146,94 C142,108 122,112 104,110 C86,108 75,104 72,92 Z" fill="${mode === 'poison' ? '#E9D5FF' : '#FEF3C7'}" stroke="${mode === 'poison' ? '#7E22CE' : '#B45309'}" stroke-width="2.5"/>
+                        <!-- ヒダ（外套膜） -->
+                        <path d="M74,88 Q82,72 95,70 Q112,66 128,72 Q142,78 144,92" fill="none" stroke="${mode === 'poison' ? '#581C87' : '#78350F'}" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 3"/>
+                        <!-- ツヤハイライト -->
+                        <ellipse cx="105" cy="84" rx="16" ry="7" fill="#FFFFFF" opacity="0.9"/>
+                    </g>
+                    ${mode === 'pearl' ? `
+                        <!-- 奇跡の真珠 -->
+                        <g class="animate-pearl">
+                            <circle cx="122" cy="88" r="14" fill="url(#pearlGrad)" stroke="#C59B27" stroke-width="2"/>
+                            <circle cx="117" cy="83" r="4" fill="#FFFFFF"/>
+                            <text x="142" y="65" font-size="18">✨</text>
+                            <text x="62" y="68" font-size="16">✨</text>
+                        </g>
+                        <defs>
+                            <radialGradient id="pearlGrad" cx="35%" cy="35%" r="65%">
+                                <stop offset="0%" stop-color="#FFFFFF"/>
+                                <stop offset="55%" stop-color="#FEF9C3"/>
+                                <stop offset="100%" stop-color="#CBD5E1"/>
+                            </radialGradient>
+                        </defs>
+                    ` : ''}
+                    ${mode === 'poison' ? `
+                        <text x="144" y="64" font-size="18">💀</text>
+                        <text x="58" y="68" font-size="16">🫧</text>
+                    ` : ''}
+                    <!-- カットレモン -->
+                    <path d="M156,116 A18,18 0 0,1 184,126 L165,131 Z" fill="#FACC15" stroke="#CA8A04" stroke-width="1.8"/>
+                </svg>
+            `;
+        }
+
+        /**
+         * 牡蠣を食べる判定
+         */
+        document.getElementById('eat-oyster-btn').addEventListener('click', () => {
+            const oyster = state.selectedOyster;
+            const res = state.openedResult;
+            if (!oyster || !res || state.isGameOver) return;
+
+            // レモン効果消費
+            state.lemonActive = false;
+
+            // 1. 食あたり判定
+            if (res.isPoison) {
+                triggerGameOver(
+                    'poison',
+                    '🤢',
+                    '牡蠣にあたった……！！',
+                    `${oyster.region.name}産の牡蠣を飲み込んだ瞬間、胃の奥から冷や汗が…！見事にあたってしまい無念の緊急リタイア！`
+                );
+                return;
+            }
+
+            // 2. 満腹度チェック
+            const addedFullness = res.isPearl ? 0 : oyster.fullness;
+            state.fullness += addedFullness;
+
+            if (state.fullness > 100) {
+                triggerGameOver(
+                    'overeat',
+                    '💥',
+                    '食べ過ぎでお腹を壊した！',
+                    `胃袋の限界（100%）を突破して激しい腹痛に襲われた！引き際を見極めるのも老舗牡蠣処の嗜み…。`
+                );
+                return;
+            }
+
+            // 3. 美味しく完食！
+            sfx.playSlurp();
+            const totalGain = res.scoreGain + (res.isPearl ? 500 : 0);
+            state.score += totalGain;
+            state.eatenCount += 1;
+            state.eatenRegions.add(oyster.region.id);
+            state.inspectedRegionId = oyster.region.id;
+            if (res.isPearl) state.pearlsFound += 1;
+
+            state.eatenHistory.push({
+                name: `${oyster.region.name}(${oyster.size.label})`,
+                pearl: res.isPearl
+            });
+
+            // 次ターンへ
+            state.selectedOyster = null;
+            state.openedResult = null;
+            els.actionPhase.classList.add('hidden');
+            els.selectionPhase.classList.remove('hidden');
+
+            generateChoices();
+            renderUI();
+        });
+
+        /**
+         * 卓上アイテム使用
+         */
+        function showItemToast(text) {
+            els.itemFeedback.textContent = text;
+            setTimeout(() => {
+                if (els.itemFeedback.textContent === text) {
+                    els.itemFeedback.textContent = '';
+                }
+            }, 2600);
+        }
+
+        els.itemLemon.addEventListener('click', () => {
+            if (state.items.lemon <= 0 || state.lemonActive) return;
+            sfx.playItem();
+            state.items.lemon -= 1;
+            state.lemonActive = true;
+            showItemToast('🍋 レモンを絞った！次の牡蠣の満足度1.5倍＆リスク半減！');
+            renderUI();
+        });
+
+        els.itemTea.addEventListener('click', () => {
+            if (state.items.tea <= 0 || state.fullness === 0) return;
+            sfx.playItem();
+            state.items.tea -= 1;
+            state.fullness = Math.max(0, state.fullness - 25);
+            showItemToast('🍵 熱い緑茶でホッと一息…満腹度が25%下がった！');
+            renderUI();
+        });
+
+        els.itemLoupe.addEventListener('click', () => {
+            if (state.items.loupe <= 0 || state.loupeActiveForTurn) return;
+            sfx.playItem();
+            state.items.loupe -= 1;
+            state.loupeActiveForTurn = true;
+            showItemToast('👀 目利きルーペ発動！あたり率＆真珠率を透視した！');
+            renderUI();
+        });
+
+        /**
+         * ごちそうさま！（安全にスコア確定）
+         */
+        els.cashoutBtn.addEventListener('click', () => {
+            if (state.eatenCount === 0 || state.isGameOver) return;
+            state.isGameOver = true;
+            sfx.playSuccess();
+
+            const varietyBonus = calcVarietyBonus();
+            const finalScore = state.score + varietyBonus;
+
+            let title = '至福のごちそうさま！';
+            let msg = `満腹度 ${state.fullness}% で見事にストップ！お腹を壊すことなく最高の生牡蠣体験を締めくくった！`;
+            if (state.eatenRegions.size === REGIONS.length) {
+                title = '伝説の全国七産地制覇マスター！';
+                msg = `全${REGIONS.length}産地を完全制覇したうえで無事生還！牡蠣処の歴史に名を刻む偉業を達成！`;
+            } else if (state.fullness >= 85) {
+                title = '限界ギリギリの生還者！';
+                msg = `満腹度 ${state.fullness}% という薄氷のラインで見極め成功！これぞチキンレースの真骨頂！`;
+            }
+
+            showResultModal('🎉', 'SAFE & SATISFIED', title, msg, finalScore);
+        });
+
+        /**
+         * ゲームオーバー処理
+         */
+        function triggerGameOver(type, icon, title, message) {
+            state.isGameOver = true;
+            sfx.playDoom();
+
+            els.gameWrapper.classList.remove('animate-doom');
+            void els.gameWrapper.offsetWidth;
+            els.gameWrapper.classList.add('animate-doom');
+
+            const varietyBonus = calcVarietyBonus();
+            const penaltyScore = Math.round((state.score + varietyBonus) * 0.3);
+
+            setTimeout(() => {
+                showResultModal(
+                    icon,
+                    type === 'poison' ? 'FOOD POISONING...' : 'STOMACH OVERLOAD...',
+                    title,
+                    `${message}（苦しみにより満足度が大幅にダウン…）`,
+                    penaltyScore
+                );
+            }, 650);
+        }
+
+        /**
+         * リザルトモーダル表示
+         */
+        function showResultModal(icon, subtitle, title, message, finalScore) {
+            els.resultIcon.textContent = icon;
+            els.resultSubtitle.textContent = subtitle;
+            els.resultTitle.textContent = title;
+            els.resultMessage.textContent = message;
+            els.resEaten.textContent = `${state.eatenCount} 個`;
+            els.resRegions.textContent = `${state.eatenRegions.size} / ${REGIONS.length} 産地`;
+            els.resFinalScore.textContent = `${finalScore.toLocaleString()} pt`;
+
+            if (state.pearlsFound > 0) {
+                els.resPearlRow.classList.remove('hidden');
+                els.resPearlRow.classList.add('flex');
+                els.resPearls.textContent = `${state.pearlsFound} 個発見！`;
+            } else {
+                els.resPearlRow.classList.add('hidden');
+                els.resPearlRow.classList.remove('flex');
+            }
+
+            if (state.eatenHistory.length > 0) {
+                els.resHistoryTags.innerHTML = state.eatenHistory.map(h => `
+                    <span class="px-2 py-0.5 rounded-sm bg-[#FFFFFF] border border-[#DFD7C8] text-[11px] text-[#2B2723] font-medium">
+                        ${h.pearl ? '💎 ' : '🦪 '}${h.name}
+                    </span>
+                `).join('');
+            } else {
+                els.resHistoryTags.innerHTML = '<span class="text-[11px] text-[#686058]">完食記録なし</span>';
+            }
+
+            els.resultModal.classList.remove('hidden');
+            els.resultModal.classList.add('flex');
+            renderUI();
+        }
+
+        document.getElementById('restart-btn').addEventListener('click', () => {
+            els.resultModal.classList.add('hidden');
+            els.resultModal.classList.remove('flex');
+            els.actionPhase.classList.add('hidden');
+            els.selectionPhase.classList.remove('hidden');
+            startGame();
+        });
+
+        document.getElementById('sound-toggle').addEventListener('click', (e) => {
+            sfx.muted = !sfx.muted;
+            e.target.textContent = sfx.muted ? '🔇' : '🔊';
+        });
+
+        function startGame() {
+            resetState();
+            generateChoices();
+            renderUI();
+        }
+
+        window.onload = startGame;
+    </script>
+</body>
+</html>
